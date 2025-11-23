@@ -1,152 +1,269 @@
-Технiчний опис завдання
 
-Завдання 1
+# **Personal Assistant — Address Book CLI Application**
 
-По перше додамо додатковий функціонал до класів з попередньої домашньої роботи:
+This project is a command-line personal assistant that manages contacts, phone numbers, birthdays, and provides helpful UI elements such as formatted contact lists and dynamic help messages.
 
-Додайте поле birthday для дня народження в клас Record . Це поле має бути класу Birthday. Це поле не обов'язкове, але може бути тільки одне.
-class Birthday(Field):
-    def __init__(self, value):
-        try:
-            self.value = dat
-        except ValueError:
-            raise ValueError("Invalid date format. Use DD.MM.YYYY")
+It uses object-oriented design, decorators for error handling, and modular architecture to separate logic into clearly structured components.
 
-class Record:
-    def __init__(self, name):
-        self.name = Name(name)
-        self.phones = []
-        self.birthday = None
+---
 
-Додайте функціонал роботи з Birthday у клас Record, а саме функцію add_birthday, яка додає день народження до контакту.
-Додайте функціонал перевірки на правильність наведених значень для полів Phone, Birthday.
-Додайте та адаптуйте до класу AddressBook нашу функцію з четвертого домашнього завдання, тиждень 3, get_upcoming_birthdays, яка для контактів адресної книги повертає список користувачів, яких потрібно привітати по днях на наступному тижні.
+# **Table of Contents**
 
+* [Features](#features)
+* [Project Structure](#project-structure)
+* [Core Modules](#core-modules)
 
-Тепер ваш бот повинен працювати саме з функціоналом класу AddressBook. Це значить, що замість словника contacts ми використовуємо book = AddressBook()
+  * [classes.py](#classespy)
+  * [constants.py](#constantspy)
+  * [decorators.py](#decoratorspy)
+  * [handlers.py](#handlerspy)
+  * [main.py](#mainpy)
+* [Supported Commands](#supported-commands)
+* [Birthdays Feature](#birthdays-feature)
+* [Installation](#installation)
+* [Usage](#usage)
+* [Python Version](#python-version)
 
+---
 
+# **Features**
 
+### ✔ Contact management
 
+Add, edit, delete, and list contacts.
 
-Завдання 2
+### ✔ Multiple phone numbers per contact
 
-Для реалізації нового функціоналу також додайте функції обробники з наступними командами:
+Each contact can store several phone numbers.
 
-add-birthday - додаємо до контакту день народження в форматі DD.MM.YYYY
-show-birthday - показуємо день народження контакту
-birthdays - повертає список користувачів, яких потрібно привітати по днях на наступному тижні
-@input_error
-def add_birthday(args, book):
-    # реалізація
+### ✔ Phone number validation
 
-@input_error
-def show_birthday(args, book):
-    # реалізація
+Phone numbers must contain exactly **10 digits**, otherwise an error is raised.
 
-@input_error
-def birthdays(args, book):
-    # реалізація
+### ✔ Birthday support
 
+Add birthdays, check specific birthdays, and list upcoming birthdays.
 
+### ✔ User-friendly error handling
 
-Тож в фіналі наш бот повинен підтримувати наступний список команд:
+Implemented via a custom decorator.
 
-add [ім'я] [телефон]: Додати або новий контакт з іменем та телефонним номером, або телефонний номер к контакту який вже існує.
-change [ім'я] [старий телефон] [новий телефон]: Змінити телефонний номер для вказаного контакту.
-phone [ім'я]: Показати телефонні номери для вказаного контакту.
-all: Показати всі контакти в адресній книзі.
-add-birthday [ім'я] [дата народження]: Додати дату народження для вказаного контакту.
-show-birthday [ім'я]: Показати дату народження для вказаного контакту.
-birthdays: Показати дні народження, які відбудуться протягом наступного тижня.
-hello: Отримати вітання від бота.
-close або exit: Закрити програму.
+### ✔ Pretty boxed output
 
+Contact lists and help messages are displayed in formatted ASCII-blocks.
 
-def main():
-    book = AddressBook()
-    print("Welcome to the assistant bot!")
-    while True:
-        user_input = input("Enter a command: ")
-        command, *args = parse_input(user_input)
+### ✔ Modular design
 
-        if command in ["close", "exit"]:
-            print("Good bye!")
-            break
+All logic is separated across `classes`, `handlers`, and `decorators`.
 
-        elif command == "hello":
-            print("How can I help you?")
+---
 
-        elif command == "add":
-            # реалізація
+# **Project Structure**
 
-        elif command == "change":
-            # реалізація
+| File             | Purpose                                                         |
+| ---------------- | --------------------------------------------------------------- |
+| `.gitignore`     | Ignored files (virtual environment, cache)                      |
+| `classes.py`     | Core OOP entities: `Record`, `AddressBook`, `Phone`, `Birthday` |
+| `constants.py`   | Config values (widths, command registry, date format)           |
+| `decorators.py`  | Error-handling decorator                                        |
+| `handlers.py`    | Logic for each command                                          |
+| `main.py`        | CLI entry point                                                 |
+| `pyproject.toml` | Project metadata                                                |
 
-        elif command == "phone":
-            # реалізація
+---
 
-        elif command == "all":
-            # реалізація
+# **Core Modules**
 
-        elif command == "add-birthday":
-            # реалізація
-
-        elif command == "show-birthday":
-            # реалізація
-
-        elif command == "birthdays":
-            # реалізація
-
-        else:
-            print("Invalid command.")
+## **classes.py**
 
 
+This module contains all object-oriented building blocks of the assistant.
 
-Для прикладу розглянемо реалізацію команди add [ім'я] [телефон]. В функції main ми повинні додати обробку цієї команди, в відповідне місце:
+### **Field**
 
-         elif command == "add":
-            print(add_contact(args, book))
+Base class that stores a value.
+
+### **Name**
+
+Inherits from `Field`. Represents the contact name.
+
+### **Phone**
+
+Inherits from `Field`, performs validation:
+
+```
+Must match: ^\d{10}$
+```
+
+### **Birthday**
+
+Stored as a Python `datetime` object.
+Format: `DD.MM.YYYY`.
+
+### **Record**
+
+Represents a contact:
+
+* Name
+* List of phone numbers
+* Optional birthday
+
+Methods include:
+
+* `add_phone()`
+* `remove_phone()`
+* `edit_phone()`
+* `find_phone()`
+* `add_birthday()`
+
+### **AddressBook**
+
+Inherits from `UserDict`.
+
+Supports:
+
+* Adding and removing records
+* Finding records
+* Getting upcoming birthdays (within N days)
+* Handling leap-year birthday edge cases
+
+---
+
+## **constants.py**
 
 
+Defines configuration constants:
 
-Сама реалізація функції add_contact може виглядати наступним чином:
+* `DATE_FORMAT = "%d.%m.%Y"`
+* Output box widths
+* `COMMAND_REGISTRY` for dynamic help generation
+* Mapping of commands → examples → descriptions
 
-@input_error
-def add_contact(args, book: AddressBook):
-    name, phone, *_ = args
-    record = book.find(name)
-    message = "Contact updated."
-    if record is None:
-        record = Record(name)
-        book.add_record(record)
-        message = "Contact added."
-    if phone:
-        record.add_phone(phone)
-    return message
+Used throughout the application.
+
+---
+
+## **decorators.py**
 
 
+Defines the `@input_error` decorator which cleanly handles:
 
-Наша функція add_contact має два призначення - додавання нового контакту або оновлення телефону для контакту, що вже існує в адресній книзі.
+* `ValueError`
+* `KeyError`
+* `IndexError`
 
-Параметри функції це список аргументів args та сама адресна книга book.
+This keeps functions clean and prevents repetitive try/except logic.
 
-Спочатку функція розпаковує список args, отримуючи ім'я name і телефон phone з перших двох елементів списку. Решта аргументів ігнорується завдяки використанню *_. Далі метод find об'єкта book виконує пошук запису з іменем name. Якщо запис з таким іменем існує, метод повертає цей запис, інакше повертається None.
-Якщо запис не знайдено, то це новий контакт і функція створює новий об'єкт Record з іменем name і додає його до book викликом методу add_record. Після додавання нового запису змінній message присвоюється повідомлення "Contact added." успішності операції.
-Далі незалежно від того, чи був запис знайдений або створений новий, до цього запису додається телефонний номер за допомогою методу add_phone, якщо він був наданий. На завершення функція повертає повідомлення про результат своєї роботи: "Contact updated.", якщо контакт був оновлений, або "Contact added.", якщо контакт був доданий. Для перехоплення помилок вводу та виведення відповідного повідомлення про помилку використовуємо декоратор @input_error.
+---
+
+## **handlers.py**
 
 
-Критерії оцінювання:
+Contains all user-facing command handlers.
 
-1. Реалізувати всі вказані команди до бота
+### Includes functionality for:
 
-2. Всі дані повинні виводитися у зрозумілому та зручному для користувача форматі
+* Parsing input (`parse_input`)
+* Adding contacts (`add_contact`)
+* Changing phone numbers (`change_number`)
+* Displaying a phone number (`show_phone`)
+* Showing all contacts (`show_all_contacts`)
+* Adding a birthday (`add_birthday`)
+* Showing a birthday (`show_birthday`)
+* Listing upcoming birthdays (`birthdays`)
+* Creating help box dynamically (`get_help`)
 
-3. Всі помилки, такі як неправильний ввід чи відсутність контакту, повинні оброблятися інформативно з відповідним повідомленням для користувача
+Uses constants from `constants.py` and models from `classes.py`.
 
-4. Валідація даних:
+---
 
-Дата народження має бути у форматі DD.MM.YYYY.
-Телефонний номер має складатися з 10 цифр.
-5. Програма повинна закриватися коректно після виконання команд close або exit
+## **main.py**
+
+
+This is the executable entry point.
+
+### Flow:
+
+1. Creates an empty `AddressBook`
+2. Prints welcome message
+3. Enters a command-processing loop
+4. Matches each command with a function in `handlers.py`
+
+### Supported commands include:
+
+```
+hello
+add
+change
+phone
+all
+add-birthday
+show-birthday
+birthdays
+help
+close / exit
+```
+
+Incorrect commands return: **"Invalid command."**
+
+---
+
+# **Supported Commands**
+
+| Command                      | Example                             | Description                               |
+| ---------------------------- | ----------------------------------- | ----------------------------------------- |
+| `hello`                      | `hello`                             | Greeting                                  |
+| `add <NAME> <PHONE>`         | `add John 1234567890`               | Adds a phone to a new or existing contact |
+| `change <NAME> <OLD> <NEW>`  | `change John 1234567890 0987654321` | Edits a phone                             |
+| `phone <NAME>`               | `phone John`                        | Shows all info for a contact              |
+| `all`                        | `all`                               | Shows all contacts                        |
+| `add-birthday <NAME> <DATE>` | `add-birthday John 24.02.1990`      | Adds a birthday                           |
+| `show-birthday <NAME>`       | `show-birthday John`                | Returns birthday                          |
+| `birthdays <DAYS>`           | `birthdays 7`                       | Lists upcoming birthdays                  |
+| `help`                       | `help`                              | Shows all commands in a pretty box        |
+| `close` / `exit`             | —                                   | Exits the assistant                       |
+
+---
+
+# **Birthdays Feature**
+
+* Birthdays are stored as `datetime` objects.
+* The assistant can list all upcoming birthdays in a user-defined range (default 7 days).
+* Weekend birthdays automatically move to Monday.
+* Dates follow format: `DD.MM.YYYY`.
+
+---
+
+# **Installation**
+
+Clone the repository or unzip the project:
+
+```bash
+git clone <repo-url>
+cd project-folder
+```
+
+No external dependencies are required.
+
+---
+
+# **Usage**
+
+Run:
+
+```bash
+python main.py
+```
+
+You will enter the interactive command loop.
+
+---
+
+# **Python Version**
+
+According to **pyproject.toml** ():
+
+```
+requires-python = ">=3.12"
+```
 

@@ -234,19 +234,6 @@ Incorrect commands return: **"Invalid command."**
 
 ---
 
-# **Installation**
-
-Clone the repository or unzip the project:
-
-```bash
-git clone <repo-url>
-cd project-folder
-```
-
-No external dependencies are required.
-
----
-
 # **Usage**
 
 Run:
